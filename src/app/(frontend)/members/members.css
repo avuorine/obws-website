@@ -70,47 +70,135 @@
   .member-overview > .member-community { grid-area: community; }
 }
 
-/* The linked summary has no QR code. Only the full card carries the check-in token. */
+/* Both faces use the ISO ID-1 proportions. Size the contents relative to
+   the card itself, independent of the dashboard and detail column widths. */
 .member-pass {
+  display: block;
   position: relative;
   isolation: isolate;
+  width: 100%;
+  max-width: 38rem;
+  aspect-ratio: 85.6 / 53.98;
+  container-type: size;
   overflow: hidden;
   color: var(--color-primary-foreground);
   background: var(--color-primary);
-  padding: var(--member-inset);
-  border-radius: 0.625rem;
-  width: 100%;
-  max-width: 38rem;
-  container-type: inline-size;
+  border-radius: 3.75% / 6%;
 }
 
 .member-pass::before {
   content: '';
   position: absolute;
   z-index: -1;
-  inset: auto -60% -96% 32%;
-  aspect-ratio: 1;
-  background: repeating-radial-gradient(circle closest-side, currentColor 0 0.8px, transparent 1.4px 11px);
+  inset: 0;
+  background: repeating-radial-gradient(circle at 96% 94%, currentColor 0 0.8px, transparent 1.4px 11px);
+  mask-image: radial-gradient(circle at 96% 94%, black 47%, transparent 68%);
   opacity: 0.11;
-  border-radius: 50%;
 }
 
 .member-seal {
   flex: none;
-  width: clamp(52px, 18%, 88px);
+  width: 14cqw;
   height: auto;
   border-radius: 50%;
   background: var(--color-parchment);
 }
 
+.member-shortcut {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  padding: 6cqw;
+  font-size: clamp(0.75rem, 3.5cqw, 1rem);
+}
+
+.member-shortcut .member-seal {
+  width: 19cqw;
+}
+
+.member-card-face {
+  --qr-size: 37cqw;
+  display: grid;
+  height: 100%;
+  padding: 4.5cqw 5cqw;
+  grid-template-columns: minmax(0, 1fr) var(--qr-size);
+  grid-template-rows: minmax(0, 1fr) var(--qr-size);
+  gap: 3cqw 4cqw;
+  font-size: min(4cqw, 1.125rem);
+  line-height: 1.2;
+}
+
+.member-association {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 3cqw;
+  padding-right: 7cqw;
+}
+
+.member-association p,
+.member-name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font: 600 5.1cqw / 1.28 var(--font-serif);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.member-name {
+  font-size: 5.5cqw;
+}
+
+.member-name[data-long] {
+  font-size: 4.7cqw;
+}
+
+.member-shortcut .member-name {
+  font-size: 7cqw;
+}
+
+.member-shortcut .member-name[data-long] {
+  font-size: 5.75cqw;
+}
+
+.member-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4cqw 3cqw;
+  margin-top: 1cqw;
+}
+
+.member-since {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.4em;
+  border-top: 1px solid rgb(255 255 255 / 28%);
+  margin-top: 1.5cqw;
+  padding-top: 1.3cqw;
+  font-size: 0.95em;
+}
+
 .member-qr {
-  width: clamp(7.5rem, 34%, 11rem);
+  width: 100%;
   aspect-ratio: 1;
+}
+
+.member-qr svg {
+  position: absolute;
+  top: 5cqw;
+  right: 5cqw;
+  width: 5cqw;
+  height: 5cqw;
 }
 
 .member-qr-large {
   margin: auto;
-  width: min(26rem, 92vw, 100dvh - 5rem);
+  width: min(26rem, 92vw, 100dvh - 9rem);
+  max-height: 95dvh;
+  overflow-y: auto;
   color: var(--color-primary);
   background: white;
   border-radius: var(--radius-md);
@@ -125,16 +213,14 @@
   image-rendering: pixelated;
 }
 
-@container (width < 17rem) {
-  .member-pass > :has(.member-qr) {
-    flex-direction: column;
-    align-items: flex-start;
+@media print {
+  .member-pass {
+    width: 85.6mm;
+    break-inside: avoid;
+    print-color-adjust: exact;
   }
-
-  .member-qr {
-    align-self: center;
-    width: 70%;
-  }
+  .member-qr svg,
+  .member-qr-large { display: none; }
 }
 
 .member-event {
