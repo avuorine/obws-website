@@ -75,14 +75,14 @@ export default async function MemberInvoicesPage() {
         <p className="text-muted-foreground">{t('empty')}</p>
       ) : (
         <div className="space-y-6">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="rounded-lg bg-muted p-4">
+          <div className="member-metrics">
+            <div>
               <p className="text-sm text-muted-foreground">{t('outstanding')}</p>
-              <p className="text-2xl font-bold">€{outstanding.toFixed(2)}</p>
+              <strong>€{outstanding.toFixed(2)}</strong>
             </div>
-            <div className="rounded-lg bg-muted p-4">
+            <div>
               <p className="text-sm text-muted-foreground">{t('overdue')}</p>
-              <p className={`text-2xl font-bold ${overdue > 0 ? 'text-[#a63d2a]' : ''}`}>€{overdue.toFixed(2)}</p>
+              <strong className={overdue > 0 ? 'text-destructive' : undefined}>€{overdue.toFixed(2)}</strong>
             </div>
           </div>
 

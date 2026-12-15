@@ -1,15 +1,15 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { getTranslations } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
+import { CalendarDays, ReceiptText, Tags, UserRound } from 'lucide-react'
 import { getMember } from '@/lib/auth-server'
 import { db } from '@/db'
 import { events, eventRegistrations } from '@/db/schema'
 import { eq, and, gte } from 'drizzle-orm'
-import { getLocalized } from '@/lib/localize'
-import { formatDateTime } from '@/lib/format-date'
-import { getLocale } from 'next-intl/server'
+import { getCardData } from '@/lib/membership'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
+import { CardShortcut } from '@/components/MembershipCard'
+import { EventCard } from '@/components/EventCard'
 import { WhatsAppCommunity } from '@/components/WhatsAppCommunity'
 
 export default async function MembersDashboard() {
@@ -17,6 +17,8 @@ export default async function MembersDashboard() {
   if (!member) redirect('/login')
 
   const t = await getTranslations('membersDashboard')
+  const tInvoices = await getTranslations('invoices')
+  const tDiscounts = await getTranslations('discounts')
   const locale = await getLocale()
 
   const upcomingRegistrations = await db
@@ -40,50 +42,54 @@ export default async function MembersDashboard() {
 
   return (
     <div>
-      <h1 className="mb-6 font-serif text-3xl font-bold">
-        {t('welcome', { name: member.name })}
+      <h1 className="mb-[var(--member-space)]">
+        {t('welcome', { name: member.firstName || member.name })}
       </h1>
 
-      <section className="mb-8">
-        <h2 className="mb-4 font-serif text-xl font-semibold">{t('upcomingEvents')}</h2>
-        {upcomingRegistrations.length === 0 ? (
-          <p className="text-muted-foreground">{t('noUpcomingEvents')}</p>
-        ) : (
-          <ul className="space-y-3">
-            {upcomingRegistrations.map((reg) => (
-              <li key={reg.eventId}>
-                <Link href={`/members/events/${reg.eventId}`} className="block">
-                  <Card className="transition-colors hover:border-primary">
-                    <CardContent className="p-4">
-                      <p className="font-medium">{getLocalized(reg.title, locale)}</p>
-                      <p className="text-sm text-muted-foreground">
-                        {formatDateTime(reg.date, locale)}
-                      </p>
-                    </CardContent>
-                  </Card>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-        <Button variant="link" className="mt-4 px-0" asChild>
-          <Link href="/members/events">{t('viewAllEvents')}</Link>
-        </Button>
-      </section>
+      <div className="member-columns member-overview">
+        <CardShortcut card={getCardData(member)} />
+        <div className="member-program">
+          <section>
+            <h2 className="mb-4">{t('upcomingEvents')}</h2>
+            {upcomingRegistrations.length === 0 ? (
+              <p className="text-muted-foreground">{t('noUpcomingEvents')}</p>
+            ) : (
+              <ul>
+                {upcomingRegistrations.map((reg) => (
+                  <li key={reg.eventId}>
+                    <EventCard
+                      id={reg.eventId}
+                      titleLocales={reg.title}
+                      date={reg.date}
+                      userStatus={reg.status}
+                      locale={locale}
+                    />
+                  </li>
+                ))}
+              </ul>
+            )}
+            <Button className="mt-5" asChild>
+              <Link href="/members/events"><CalendarDays />{t('viewAllEvents')}</Link>
+            </Button>
+          </section>
 
-      <section>
-        <h2 className="mb-4 font-serif text-xl font-semibold">{t('quickLinks')}</h2>
-        <div className="flex flex-wrap gap-3">
-          <Button variant="outline" size="sm" asChild>
-            <Link href="/members/profile">{t('viewProfile')}</Link>
-          </Button>
-          <Button variant="outline" size="sm" asChild>
-            <Link href="/members/events">{t('browseEvents')}</Link>
-          </Button>
+          <section className="mt-[var(--member-space)] border-t border-border pt-[var(--member-space)]">
+            <h2 className="mb-4">{t('quickLinks')}</h2>
+            <div className="flex flex-wrap gap-3">
+              <Button variant="outline" size="sm" asChild>
+                <Link href="/members/profile"><UserRound />{t('viewProfile')}</Link>
+              </Button>
+              <Button variant="outline" size="sm" asChild>
+                <Link href="/members/invoices"><ReceiptText />{tInvoices('title')}</Link>
+              </Button>
+              <Button variant="outline" size="sm" asChild>
+                <Link href="/members/discounts"><Tags />{tDiscounts('title')}</Link>
+              </Button>
+            </div>
+          </section>
         </div>
-      </section>
-
-      <WhatsAppCommunity />
+        <WhatsAppCommunity />
+      </div>
     </div>
   )
 }

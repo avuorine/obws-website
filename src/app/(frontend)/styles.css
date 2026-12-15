@@ -4,45 +4,137 @@
    site container so admin tables have room. */
 @custom-variant wide (body:has(.wide-layout) &);
 
-@theme {
+@theme static {
   /* Brand palette */
   --color-parchment: #f4e6ce;
   --color-whisky: #492a0d;
   --color-amber: #c4873b;
   --color-whisky-light: #6b4423;
-  --color-border: #d4c4a8;
+  --color-brand: #965e22;
+  --color-border: #d6c3a6;
 
   /* shadcn CSS variables mapped to brand */
-  --color-background: #f4e6ce;
-  --color-foreground: #492a0d;
-  --color-card: #faf3e6;
-  --color-card-foreground: #492a0d;
-  --color-popover: #faf3e6;
-  --color-popover-foreground: #492a0d;
-  --color-primary: #c4873b;
-  --color-primary-foreground: #ffffff;
-  --color-secondary: #eddfc8;
-  --color-secondary-foreground: #492a0d;
-  --color-muted: #eddfc8;
-  --color-muted-foreground: #6b4423;
-  --color-accent: #eddfc8;
-  --color-accent-foreground: #492a0d;
-  --color-destructive: #dc2626;
+  --color-background: #fcf7ed;
+  --color-foreground: var(--color-whisky);
+  --color-card: #fffaf2;
+  --color-card-foreground: var(--color-foreground);
+  --color-popover: var(--color-card);
+  --color-popover-foreground: var(--color-foreground);
+  --color-primary: var(--color-whisky);
+  --color-primary-foreground: #fdf6e9;
+  --color-secondary: #f2e7d5;
+  --color-secondary-foreground: var(--color-foreground);
+  --color-muted: var(--color-secondary);
+  --color-muted-foreground: var(--color-whisky-light);
+  --color-accent: var(--color-secondary);
+  --color-accent-foreground: var(--color-foreground);
+  --color-destructive: #a52e1a;
   --color-destructive-foreground: #ffffff;
-  --color-input: #d4c4a8;
-  --color-ring: #c4873b;
+  --color-input: #b39d80;
+  --color-ring: var(--color-brand);
 
-  --radius-sm: 0.375rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 0.75rem;
-  --radius-xl: 1rem;
+  --radius-sm: 0.125rem;
+  --radius-md: 0.25rem;
+  --radius-lg: 0.375rem;
+  --radius-xl: 0.5rem;
 
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
   --font-serif: 'Playfair Display', ui-serif, Georgia, serif;
 }
 
-body {
-  @apply bg-background text-foreground antialiased;
+@layer base {
+  :root {
+    --gutter: clamp(18px, 4vw, 48px);
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+
+  :where(button:enabled, select:enabled, summary) {
+    cursor: pointer;
+  }
+
+  :where(a, button, summary):focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .site-main {
+    flex: 1;
+    width: calc(100% - 2 * var(--gutter));
+    max-width: 1120px;
+    min-width: 0;
+    margin-inline: auto;
+    padding-block: clamp(24px, 4vw, 48px);
+    outline: none;
+  }
+
+  .site-main:has(.landing) {
+    max-width: 1300px;
+    padding-block: 0;
+  }
+
+  .public-title,
+  .public-subtitle {
+    font: 560 clamp(2.1875rem, 4vw, 3.875rem) / 1.13 var(--font-serif);
+    letter-spacing: -0.036em;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+
+  .public-subtitle {
+    font-size: clamp(1.4375rem, 2.1vw, 2.125rem);
+    line-height: 1.24;
+  }
+
+  .public-panel {
+    padding: clamp(20px, 2.45vw, 38px);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-card);
+  }
+
+  @media (max-width: 620px) {
+    .public-title {
+      font-size: clamp(1.75rem, 7.7vw, 2.4375rem);
+    }
+
+    .public-panel {
+      padding: 17px;
+    }
+  }
+}
+
+@layer utilities {
+  .public-form :is(input[type='text'], input[type='email'], .phone-input, [role='combobox']) {
+    min-width: 0;
+    min-height: 45px;
+    border-radius: var(--radius-md);
+    background: var(--color-background);
+    font-size: 1rem;
+    padding-inline-start: 12px;
+  }
+
+  .public-form [role='combobox'] {
+    padding-right: 12px;
+    white-space: normal;
+    height: auto;
+    text-align: left;
+  }
+
+  .public-form [data-slot='button'][data-size='lg'] {
+    height: auto;
+    min-height: 48px;
+    padding: 10px 20px;
+    border-radius: var(--radius-md);
+    font-size: 0.9375rem;
+    font-weight: 580;
+    line-height: 1.35;
+    white-space: normal;
+  }
 }
 
 /* Admin data tables: cells stay on one line so a wide table scrolls inside
@@ -52,6 +144,20 @@ body {
   .data-table th,
   .data-table td {
     white-space: nowrap;
+  }
+}
+
+@media print {
+  body:has(.document-sections) > :is(header, footer, nav, aside, a[href='#main']) {
+    display: none;
+  }
+
+  .document-sections details::details-content {
+    content-visibility: visible;
+  }
+
+  .document-sections summary {
+    break-after: avoid;
   }
 }
 
@@ -92,6 +198,7 @@ body {
 
 .phone-input .PhoneInputInput {
   flex: 1;
+  min-width: 0;
   border: none;
   outline: none;
   background: transparent;

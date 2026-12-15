@@ -79,6 +79,8 @@ function parseFromLocale(text: string, locale: string): string | null {
 // --- Date helpers ---
 
 interface DatePickerProps {
+  id?: string
+  error?: boolean
   /** Date value as YYYY-MM-DD string */
   value?: string
   /** Called with YYYY-MM-DD string (or empty string to clear) */
@@ -113,6 +115,8 @@ function toDateString(date: Date): string {
 const DatePicker = React.forwardRef<HTMLInputElement, DatePickerProps>(
   (
     {
+      id,
+      error,
       value,
       onChange,
       onBlur,
@@ -213,6 +217,9 @@ const DatePicker = React.forwardRef<HTMLInputElement, DatePickerProps>(
         <PopoverAnchor asChild>
           <div className="relative">
             <input
+              id={id}
+              aria-invalid={error}
+              aria-describedby={error && id ? `${id}-error` : undefined}
               ref={ref}
               type="text"
               inputMode="numeric"
@@ -233,6 +240,7 @@ const DatePicker = React.forwardRef<HTMLInputElement, DatePickerProps>(
               }}
               className={cn(
                 'flex h-10 w-full rounded-lg border border-input bg-transparent px-4 py-2 pr-10 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-ring disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground',
+                error && 'border-destructive',
               )}
             />
             <PopoverTrigger asChild>

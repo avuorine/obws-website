@@ -1,19 +1,18 @@
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { getLocalized } from '@/lib/localize'
-import { formatDateTime } from '@/lib/format-date'
-import { Badge } from '@/components/ui/badge'
-import { Card, CardContent } from '@/components/ui/card'
+import { formatDate, formatTime } from '@/lib/format-date'
+import { getDatePartsInTz } from '@/lib/timezone'
 import type { LocalizedText } from '@/db/schema'
 
 interface EventCardProps {
   id: string
   titleLocales: LocalizedText
-  summaryLocales: LocalizedText | null
+  summaryLocales?: LocalizedText | null
   date: Date
-  categoryName: string
-  capacity: number | null
-  registrationCount: number | null
+  categoryName?: string
+  capacity?: number | null
+  registrationCount?: number | null
   locale: string
   userStatus?: string | null
 }
@@ -31,39 +30,37 @@ export function EventCard({
 }: EventCardProps) {
   const t = useTranslations('events')
   const spotsLeft = capacity ? capacity - (registrationCount ?? 0) : null
+  const { day, year } = getDatePartsInTz(date)
+  const status = userStatus === 'registered' || userStatus === 'waitlisted'
+    ? t(userStatus)
+    : spotsLeft == null
+      ? null
+      : spotsLeft > 0
+        ? t('spotsLeft', { count: spotsLeft })
+        : t('full')
 
   return (
-    <Link href={`/members/events/${id}`} className="block">
-      <Card className="transition-colors hover:border-primary">
-        <CardContent className="relative p-5">
-          {(userStatus === 'registered' || userStatus === 'waitlisted' || categoryName) && (
-            <div className="absolute right-5 top-5 flex items-center gap-2">
-              {userStatus === 'registered' && <Badge variant="success">{t('registered')}</Badge>}
-              {userStatus === 'waitlisted' && <Badge variant="warning">{t('waitlisted')}</Badge>}
-              {categoryName && <Badge>{categoryName}</Badge>}
-            </div>
-          )}
-
-          <h3 className="mb-1 pr-24 font-serif text-lg font-semibold">
-            {getLocalized(titleLocales, locale)}
-          </h3>
-
-          {summaryLocales && (
-            <p className="mb-2 text-sm text-muted-foreground">
-              {getLocalized(summaryLocales, locale)}
-            </p>
-          )}
-
-          <div className="flex items-center gap-4 text-sm">
-            <span className="font-medium">{formatDateTime(date, locale)}</span>
-            {spotsLeft !== null && (
-              <span className="text-muted-foreground">
-                {spotsLeft > 0 ? t('spotsLeft', { count: spotsLeft }) : t('full')}
-              </span>
-            )}
-          </div>
-        </CardContent>
-      </Card>
+    <Link href={`/members/events/${id}`} className="member-event group">
+      <time dateTime={date.toISOString()} className="text-center text-xs font-semibold tracking-wide text-brand uppercase">
+        <span className="block font-serif text-3xl leading-tight lining-nums">{day}</span>
+        {formatDate(date, locale, { month: 'short' }).replace('.', '')}
+      </time>
+      <div>
+        <h3 className="font-serif text-xl leading-tight font-semibold underline-offset-4 group-hover:underline">
+          {getLocalized(titleLocales, locale)}
+        </h3>
+        <p className="mt-1.5 text-sm text-muted-foreground">
+          {formatDate(date, locale, { weekday: 'long' })} {formatTime(date, locale)} · {year}
+          {categoryName && ` · ${categoryName}`}
+        </p>
+        {summaryLocales && <p className="mt-2 text-sm">{getLocalized(summaryLocales, locale)}</p>}
+      </div>
+      {status && (
+        <span className="member-event-status flex items-center gap-2 text-sm font-medium text-muted-foreground">
+          <span className={`size-2 shrink-0 rounded-full ${userStatus === 'registered' ? 'bg-green-700' : 'bg-brand'}`} />
+          {status}
+        </span>
+      )}
     </Link>
   )
 }

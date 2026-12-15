@@ -17,6 +17,7 @@ import {
 } from '@/components/ui/command'
 
 type Props = {
+  id?: string
   value: string
   onChange: (value: string) => void
   onBlur: () => void
@@ -24,7 +25,7 @@ type Props = {
   name: string
 }
 
-export function MunicipalitySelect({ value, onChange, onBlur, error }: Props) {
+export function MunicipalitySelect({ value, onChange, onBlur, error, id }: Props) {
   const locale = useLocale()
   const t = useTranslations('membershipForm')
   const [open, setOpen] = useState(false)
@@ -39,12 +40,17 @@ export function MunicipalitySelect({ value, onChange, onBlur, error }: Props) {
   const selectedMunicipality = value
     ? municipalities.find((m) => displayName(m) === value || m.fi === value || m.sv === value)
     : undefined
-  const selectedLabel = selectedMunicipality ? displayName(selectedMunicipality) : value || undefined
+  const selectedLabel = selectedMunicipality
+    ? displayName(selectedMunicipality)
+    : value || undefined
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button
+          id={id}
+          aria-invalid={!!error}
+          aria-describedby={error && id ? `${id}-error` : undefined}
           type="button"
           variant="outline"
           role="combobox"
@@ -57,7 +63,7 @@ export function MunicipalitySelect({ value, onChange, onBlur, error }: Props) {
           onClick={() => setOpen(true)}
           onBlur={onBlur}
         >
-          {selectedLabel ?? t('municipalityPlaceholder')}
+          <span className="min-w-0 truncate">{selectedLabel ?? t('municipalityPlaceholder')}</span>
           <ChevronsUpDownIcon className="ml-auto h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
@@ -79,10 +85,7 @@ export function MunicipalitySelect({ value, onChange, onBlur, error }: Props) {
                     }}
                   >
                     <CheckIcon
-                      className={cn(
-                        'mr-2 h-4 w-4',
-                        value === label ? 'opacity-100' : 'opacity-0',
-                      )}
+                      className={cn('mr-2 h-4 w-4', value === label ? 'opacity-100' : 'opacity-0')}
                     />
                     {label}
                   </CommandItem>

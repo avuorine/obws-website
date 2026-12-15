@@ -1,6 +1,6 @@
 import QRCode from 'qrcode'
 import { getTranslations } from 'next-intl/server'
-import { WHATSAPP_COMMUNITY_URL, WHATSAPP_GREEN, WHATSAPP_GREEN_DARK } from '@/lib/whatsapp'
+import { WHATSAPP_COMMUNITY_URL, WHATSAPP_GREEN } from '@/lib/whatsapp'
 
 function WhatsAppIcon({ className }: { className?: string }) {
   return (
@@ -20,11 +20,11 @@ export async function WhatsAppCommunity() {
   })
 
   return (
-    <section className="mt-8">
+    <section className="member-community">
       <h2 className="mb-4 font-serif text-xl font-semibold">{t('whatsappTitle')}</h2>
-      <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
         <div className="hidden shrink-0 flex-col items-center gap-2 sm:flex">
-          <div className="relative size-36 rounded-md bg-white p-1">
+          <div className="relative size-32 rounded-md bg-white p-1">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={qrDataUrl} alt={t('whatsappQrAlt')} className="size-full" />
             <div
@@ -42,10 +42,9 @@ export async function WhatsAppCommunity() {
             href={WHATSAPP_COMMUNITY_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90"
-            style={{ backgroundColor: WHATSAPP_GREEN_DARK }}
+            className="inline-flex min-h-11 items-center gap-2 rounded-md border border-input px-4 py-2 text-sm font-semibold hover:border-primary hover:bg-accent"
           >
-            <WhatsAppIcon className="size-5" />
+            <WhatsAppIcon className="size-5 shrink-0" />
             {t('whatsappJoin')}
           </a>
         </div>

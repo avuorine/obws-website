@@ -6,7 +6,7 @@ import { sql, eq, lt, and, inArray, desc } from 'drizzle-orm'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { Users, UserPlus, Calendar, FileText, Receipt, Mail } from 'lucide-react'
+import { UserPlus, Calendar, Mail } from 'lucide-react'
 import { formatDate } from '@/lib/format-date'
 import { requireAdmin } from '@/lib/admin-guard'
 import { currentConnection } from '@/lib/bank-connection'
@@ -129,20 +129,24 @@ export default async function AdminDashboardPage() {
         : []),
   ]
 
-  const statCards = [
-    { label: t('totalActiveMembers'), value: activeCount, icon: Users, href: '/members/admin/members' },
-    { label: t('newMembersThisYear'), value: newThisYear, icon: UserPlus, href: '/members/admin/members' },
-    { label: t('upcomingEvents'), value: upcomingCount, icon: Calendar, href: '/members/admin/events?status=published' },
+  const metrics = [
+    {
+      label: t('totalActiveMembers'),
+      value: activeCount,
+      note: `${t('newMembersThisYear')} · ${newThisYear}`,
+      href: '/members/admin/members',
+    },
+    { label: t('upcomingEvents'), value: upcomingCount, href: '/members/admin/events?status=published' },
     {
       label: t('unpaidInvoicesCount'),
-      value: `${unpaidCount} (€${Number(unpaidSum).toFixed(0)})`,
-      icon: FileText,
+      value: unpaidCount,
+      note: `€${Number(unpaidSum).toFixed(2)}`,
       href: '/members/admin/invoices?status=sent',
     },
     {
       label: t('overdueInvoices'),
-      value: `${overdueCount} (€${Number(overdueSum).toFixed(0)})`,
-      icon: Receipt,
+      value: overdueCount,
+      note: `€${Number(overdueSum).toFixed(2)}`,
       href: '/members/admin/invoices?status=overdue',
       alert: overdueCount > 0,
     },
@@ -160,165 +164,115 @@ export default async function AdminDashboardPage() {
         </Alert>
       ))}
 
-      {/* Stats cards */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        {statCards.map((stat) => {
-          const Icon = stat.icon
-          const alert = 'alert' in stat && stat.alert
-          return (
-            <Link key={stat.label} href={stat.href}>
-              <Card className="h-full transition-colors hover:border-primary/50">
-                <CardContent className="flex items-center gap-4 p-4">
-                  <div className="rounded-lg bg-muted p-2">
-                    <Icon className={`h-5 w-5 ${alert ? 'text-[#a63d2a]' : 'text-muted-foreground'}`} />
-                  </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">{stat.label}</p>
-                    <p className="text-2xl font-bold">{stat.value}</p>
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
-          )
-        })}
+      <div className="member-metrics">
+        {metrics.map((metric) => (
+          <Link key={metric.label} href={metric.href}>
+            <span>{metric.label}</span>
+            <strong className={metric.alert ? 'text-destructive' : undefined}>{metric.value}</strong>
+            {metric.note && <span>{metric.note}</span>}
+          </Link>
+        ))}
       </div>
 
-      {/* Fee period progress */}
-      {periodStats && periodStats.total > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle>{t('currentFeePeriod')}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="mb-2 flex items-center justify-between">
-              <p className="font-medium">{periodStats.name}</p>
-              {periodStats.total - periodStats.paid > 0 && (
-                <Link
-                  href={`/members/admin/fees/${periodStats.id}?filter=unpaid`}
-                  className="text-sm text-primary hover:underline"
-                >
-                  {t('unpaidMembersLink', { count: periodStats.total - periodStats.paid })}
-                </Link>
-              )}
-            </div>
-            <div className="mb-1 flex justify-between text-sm">
-              <span className="text-muted-foreground">{t('paymentProgress')}</span>
-              <span>
-                {periodStats.paid}/{periodStats.total}
-              </span>
-            </div>
-            <div className="h-2 overflow-hidden rounded-full bg-muted">
-              <div
-                className="h-full rounded-full bg-primary transition-all"
-                style={{
-                  width: `${(periodStats.paid / periodStats.total) * 100}%`,
-                }}
-              />
-            </div>
-          </CardContent>
-        </Card>
-      )}
+      <section>
+        <h2 className="mb-4">{t('quickActions')}</h2>
+        <div className="flex flex-wrap gap-3">
+          <Button variant="outline" size="sm" asChild>
+            <Link href="/members/admin/members/new"><UserPlus />{t('addMember')}</Link>
+          </Button>
+          <Button variant="outline" size="sm" asChild>
+            <Link href="/members/admin/events/new"><Calendar />{t('addEvent')}</Link>
+          </Button>
+          <Button variant="outline" size="sm" asChild>
+            <Link href="/members/admin/mass-email"><Mail />{t('massEmail')}</Link>
+          </Button>
+        </div>
+      </section>
 
-      {/* Recent activity */}
-      <div className="grid gap-4 md:grid-cols-2">
-        {/* Recent invoices */}
-        <Card>
-          <CardHeader>
-            <CardTitle>{t('recentInvoices')}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {recentInvoicesList.length === 0 ? (
-              <p className="text-sm text-muted-foreground">{t('noInvoices')}</p>
-            ) : (
-              <div className="space-y-3">
-                {recentInvoicesList.map((inv) => (
-                  <Link
-                    key={inv.id}
-                    href={`/members/admin/invoices/${inv.id}`}
-                    className="flex items-center justify-between rounded-md p-2 text-sm transition-colors hover:bg-accent"
-                  >
-                    <div>
-                      <span className="font-medium">#{inv.invoiceNumber}</span>
-                      <span className="ml-2 text-muted-foreground">
-                        {inv.recipientName}
-                      </span>
-                    </div>
-                    <div className="text-right">
-                      <span className="font-medium">€{inv.amount}</span>
-                      <span className="ml-2 text-xs text-muted-foreground">
-                        {formatDate(inv.sentAt, locale)}
-                      </span>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
+      <div className="member-columns border-t border-border pt-[var(--member-space)]">
+        <section>
+          <h2 className="mb-4">{t('recentInvoices')}</h2>
+          {recentInvoicesList.length === 0 ? (
+            <p className="text-sm text-muted-foreground">{t('noInvoices')}</p>
+          ) : (
+            recentInvoicesList.map((inv) => (
+              <Link
+                key={inv.id}
+                href={`/members/admin/invoices/${inv.id}`}
+                className="member-activity"
+              >
+                <div>
+                  <strong>#{inv.invoiceNumber}</strong>
+                  <p>{inv.recipientName}</p>
+                </div>
+                <div className="text-right">
+                  <strong>€{inv.amount}</strong>
+                  <p>{formatDate(inv.sentAt, locale)}</p>
+                </div>
+              </Link>
+            ))
+          )}
+        </section>
 
-        {/* Recent members */}
-        <Card>
-          <CardHeader>
-            <CardTitle>{t('recentMembers')}</CardTitle>
-          </CardHeader>
-          <CardContent>
+        <div className="space-y-6">
+          {/* Fee period progress */}
+          {periodStats && periodStats.total > 0 && (
+            <Card>
+              <CardHeader>
+                <CardTitle>{t('currentFeePeriod')}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                  <Link href={`/members/admin/fees/${periodStats.id}`} className="font-medium underline underline-offset-4">{periodStats.name}</Link>
+                  {periodStats.total - periodStats.paid > 0 && (
+                    <Link
+                      href={`/members/admin/fees/${periodStats.id}?filter=unpaid`}
+                      className="text-sm text-primary hover:underline"
+                    >
+                      {t('unpaidMembersLink', { count: periodStats.total - periodStats.paid })}
+                    </Link>
+                  )}
+                </div>
+                <div className="mb-1 flex justify-between text-sm">
+                  <span className="text-muted-foreground">{t('paymentProgress')}</span>
+                  <span>
+                    {periodStats.paid}/{periodStats.total}
+                  </span>
+                </div>
+                <div className="h-2 overflow-hidden rounded-full bg-muted">
+                  <div
+                    className="h-full rounded-full bg-primary transition-all"
+                    style={{
+                      width: `${(periodStats.paid / periodStats.total) * 100}%`,
+                    }}
+                  />
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          <section>
+            <h2 className="mb-4">{t('recentMembers')}</h2>
             {recentMembersList.length === 0 ? (
               <p className="text-sm text-muted-foreground">{t('noMembers')}</p>
             ) : (
-              <div className="space-y-3">
-                {recentMembersList.map((m) => (
-                  <Link
-                    key={m.id}
-                    href={`/members/admin/members/${m.id}`}
-                    className="flex items-center justify-between rounded-md p-2 text-sm transition-colors hover:bg-accent"
-                  >
-                    <div>
-                      <span className="font-medium">{m.name}</span>
-                      {m.memberNumber && (
-                        <Badge variant="outline" className="ml-2">
-                          #{m.memberNumber}
-                        </Badge>
-                      )}
-                    </div>
-                    <span className="text-xs text-muted-foreground">
-                      {formatDate(m.memberSince, locale)}
-                    </span>
-                  </Link>
-                ))}
-              </div>
+              recentMembersList.map((m) => (
+                <Link
+                  key={m.id}
+                  href={`/members/admin/members/${m.id}`}
+                  className="member-activity"
+                >
+                  <div>
+                    <strong>{m.name}</strong>
+                    {m.memberNumber && <Badge variant="outline" className="ml-2">#{m.memberNumber}</Badge>}
+                  </div>
+                  <p>{formatDate(m.memberSince, locale)}</p>
+                </Link>
+              ))
             )}
-          </CardContent>
-        </Card>
+          </section>
+        </div>
       </div>
-
-      {/* Quick actions */}
-      <Card>
-        <CardHeader>
-          <CardTitle>{t('quickActions')}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="flex flex-wrap gap-2">
-            <Button variant="outline" size="sm" asChild>
-              <Link href="/members/admin/members/new">
-                <UserPlus className="mr-1 h-4 w-4" />
-                {t('addMember')}
-              </Link>
-            </Button>
-            <Button variant="outline" size="sm" asChild>
-              <Link href="/members/admin/events/new">
-                <Calendar className="mr-1 h-4 w-4" />
-                {t('addEvent')}
-              </Link>
-            </Button>
-            <Button variant="outline" size="sm" asChild>
-              <Link href="/members/admin/mass-email">
-                <Mail className="mr-1 h-4 w-4" />
-                {t('massEmail')}
-              </Link>
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
     </div>
   )
 }

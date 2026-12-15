@@ -1,43 +1,80 @@
 'use client'
 
+import { useState } from 'react'
 import Link from 'next/link'
-import { usePathname, useRouter } from 'next/navigation'
+import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
+import { Home, LogOut, Settings, UserRound } from 'lucide-react'
 import { authClient } from '@/lib/auth-client'
-import { Button } from '@/components/ui/button'
+import type { NavigationArea } from './navigation'
+import styles from './navigation.module.css'
 
-export function HeaderAuth() {
-  const t = useTranslations('common')
+export function LogoutButton() {
+  const t = useTranslations()
   const router = useRouter()
-  const pathname = usePathname()
-  const { data: session, isPending } = authClient.useSession()
+  const [leaving, setLeaving] = useState(false)
+  const [failed, setFailed] = useState(false)
 
-  if (isPending) return null
-
-  if (session) {
-    return (
-      <div className="flex items-center gap-2">
-        <Button variant="ghost" size="sm" className={pathname.startsWith('/members') ? 'bg-accent' : ''} asChild>
-          <Link href="/members">{t('members')}</Link>
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={async () => {
-            await authClient.signOut()
-            router.push('/')
-            router.refresh()
-          }}
-        >
-          {t('logout')}
-        </Button>
-      </div>
-    )
+  async function logout() {
+    setFailed(false)
+    setLeaving(true)
+    try {
+      const result = await authClient.signOut()
+      if (result.error) {
+        setFailed(true)
+        return
+      }
+      router.replace('/')
+      router.refresh()
+    } catch {
+      setFailed(true)
+    } finally {
+      setLeaving(false)
+    }
   }
 
   return (
-    <Button variant="ghost" size="sm" asChild>
-      <Link href="/login">{t('login')}</Link>
-    </Button>
+    <div className={styles.logout}>
+      <button type="button" onClick={logout} disabled={leaving}>
+        <LogOut size={16} aria-hidden />
+        {t('common.logout')}
+      </button>
+      {failed && <span role="alert">{t('navigation.logoutError')}</span>}
+    </div>
+  )
+}
+
+export function HeaderAuth({
+  area,
+  isAdmin,
+  closeDrawer,
+}: {
+  area: NavigationArea
+  isAdmin: boolean
+  closeDrawer?: () => void
+}) {
+  const t = useTranslations()
+  return (
+    <div className={styles.sessionLinks}>
+      {area !== 'public' && (
+        <Link href="/" onNavigate={closeDrawer}>
+          <Home size={16} aria-hidden />
+          {t('navigation.publicSite')}
+        </Link>
+      )}
+      {area !== 'member' && (
+        <Link href="/members" onNavigate={closeDrawer}>
+          <UserRound size={16} aria-hidden />
+          {t('navigation.myPages')}
+        </Link>
+      )}
+      {isAdmin && area !== 'admin' && (
+        <Link href="/members/admin" onNavigate={closeDrawer}>
+          <Settings size={16} aria-hidden />
+          {t('admin.title')}
+        </Link>
+      )}
+      {!closeDrawer && <LogoutButton />}
+    </div>
   )
 }

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { KeyRound, Mail } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { authClient } from '@/lib/auth-client'
@@ -75,7 +76,7 @@ export function LoginForm() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="public-form space-y-4">
       <form onSubmit={handleMagicLink} className="space-y-4">
         <div>
           <Label htmlFor="email">{t('email')}</Label>
@@ -90,6 +91,7 @@ export function LoginForm() {
         </div>
 
         <Button type="submit" disabled={magicLinkLoading} size="lg" className="w-full">
+          <Mail aria-hidden="true" />
           {magicLinkLoading ? t('sending') : t('sendMagicLink')}
         </Button>
       </form>
@@ -103,6 +105,7 @@ export function LoginForm() {
         size="lg"
         className="w-full"
       >
+        <KeyRound aria-hidden="true" />
         {passkeyLoading ? t('signingIn') : t('signInPasskey')}
       </Button>
 

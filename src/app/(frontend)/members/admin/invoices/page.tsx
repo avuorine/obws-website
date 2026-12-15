@@ -3,11 +3,10 @@ import { getTranslations, getLocale } from 'next-intl/server'
 import { db } from '@/db'
 import { invoices } from '@/db/schema'
 import { desc } from 'drizzle-orm'
-import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { InvoiceActions } from '@/components/admin/InvoiceActions'
 import { BulkSendButton } from './bulk-send-button'
-import { Download, AlertCircle, Clock, FileText, CheckCircle } from 'lucide-react'
+import { Download } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { formatDate } from '@/lib/format-date'
 import { effectiveInvoiceStatus, daysOverdue, remainingAmount, type EffectiveInvoiceStatus } from '@/lib/invoice-status'
@@ -62,10 +61,10 @@ export default async function AdminInvoicesPage({
   }
 
   const tiles = [
-    { key: 'overdue', label: t('overdueInvoices'), count: overdue.length, amount: sumRemaining(overdue), icon: AlertCircle, tone: 'text-[#a63d2a]' },
-    { key: 'sent', label: t('outstandingInvoices'), count: outstanding.length, amount: sumRemaining(outstanding), icon: Clock, tone: 'text-foreground' },
-    { key: 'draft', label: t('draftInvoices'), count: drafts.length, amount: sum(drafts), icon: FileText, tone: 'text-foreground' },
-    { key: 'paid', label: t('paidThisYear'), count: paidThisYear.length, amount: sum(paidThisYear), icon: CheckCircle, tone: 'text-[#4a6741]' },
+    { key: 'overdue', label: t('overdueInvoices'), count: overdue.length, amount: sumRemaining(overdue), tone: 'text-[#a63d2a]' },
+    { key: 'sent', label: t('outstandingInvoices'), count: outstanding.length, amount: sumRemaining(outstanding), tone: 'text-foreground' },
+    { key: 'draft', label: t('draftInvoices'), count: drafts.length, amount: sum(drafts), tone: 'text-foreground' },
+    { key: 'paid', label: t('paidThisYear'), count: paidThisYear.length, amount: sum(paidThisYear), tone: 'text-[#4a6741]' },
   ] as const
 
   const statusVariant = (status: EffectiveInvoiceStatus) => {
@@ -94,7 +93,7 @@ export default async function AdminInvoicesPage({
   }
 
   const pill = (active: boolean) =>
-    `rounded-full px-3 py-1 text-sm font-medium transition-colors ${
+    `inline-flex min-h-11 items-center rounded-md px-3 py-1 text-sm font-medium transition-colors ${
       active ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:bg-accent'
     }`
 
@@ -113,30 +112,18 @@ export default async function AdminInvoicesPage({
         </div>
       </div>
 
-      {/* Summary tiles */}
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {tiles.map((tile) => {
-          const Icon = tile.icon
-          const active = filterStatus === tile.key
-          return (
-            <Link key={tile.key} href={href({ status: active ? 'all' : tile.key })}>
-              <Card className={`transition-colors hover:border-primary/50 ${active ? 'border-primary' : ''}`}>
-                <CardContent className="flex items-center gap-4 p-4">
-                  <div className="rounded-lg bg-muted p-2">
-                    <Icon className={`h-5 w-5 ${tile.count > 0 ? tile.tone : 'text-muted-foreground'}`} />
-                  </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">{tile.label}</p>
-                    <p className="text-2xl font-bold">
-                      {tile.count}
-                      <span className="ml-2 text-base font-normal text-muted-foreground">€{tile.amount.toFixed(0)}</span>
-                    </p>
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
-          )
-        })}
+      <div className="member-metrics mb-6">
+        {tiles.map((tile) => (
+          <Link
+            key={tile.key}
+            href={href({ status: filterStatus === tile.key ? 'all' : tile.key })}
+            aria-current={filterStatus === tile.key ? 'true' : undefined}
+          >
+            <span>{tile.label}</span>
+            <strong className={tile.count > 0 ? tile.tone : undefined}>{tile.count}</strong>
+            <span>€{tile.amount.toFixed(2)}</span>
+          </Link>
+        ))}
       </div>
 
       {/* Filters */}
@@ -146,7 +133,7 @@ export default async function AdminInvoicesPage({
             {s === 'all' ? t('all') : statusLabel(s)}
           </Link>
         ))}
-        <span className="mx-1 h-5 w-px bg-input" aria-hidden />
+        <span className="mx-1 hidden h-5 w-px bg-input xl:block" aria-hidden />
         {TYPES.map((ty) => (
           <Link key={ty} href={href({ type: ty })} className={pill(ty === filterType)}>
             {ty === 'all' ? t('allTypes') : typeLabel(ty)}
@@ -157,58 +144,56 @@ export default async function AdminInvoicesPage({
       {filtered.length === 0 ? (
         <p className="text-muted-foreground">{t('noInvoices')}</p>
       ) : (
-        <Card>
-          <CardContent className="p-0">
-            <div className="overflow-x-auto">
-              <table className="data-table w-full text-sm">
-                <thead>
-                  <tr className="border-b border-input text-left">
-                    <th className="px-3 py-3 font-medium">{t('invoiceNumber')}</th>
-                    <th className="px-3 py-3 font-medium">{t('recipient')}</th>
-                    <th className="px-3 py-3 font-medium">{t('amount')}</th>
-                    <th className="px-3 py-3 font-medium">{t('dueDate')}</th>
-                    <th className="px-3 py-3 font-medium">{t('invoiceStatus')}</th>
-                    <th className="px-3 py-3 font-medium"></th>
+        <div>
+          <div className="overflow-x-auto">
+            <table className="data-table member-records member-invoices w-full text-sm">
+              <thead>
+                <tr className="border-b border-input text-left">
+                  <th className="px-3 py-3 font-medium">{t('invoiceNumber')}</th>
+                  <th className="px-3 py-3 font-medium">{t('recipient')}</th>
+                  <th className="px-3 py-3 font-medium">{t('amount')}</th>
+                  <th className="px-3 py-3 font-medium">{t('dueDate')}</th>
+                  <th className="px-3 py-3 font-medium">{t('invoiceStatus')}</th>
+                  <th className="px-3 py-3 font-medium"></th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((inv) => (
+                  <tr key={inv.id} className="border-b border-input last:border-0">
+                    <td className="cell-title px-3 py-3">
+                      <Link href={`/members/admin/invoices/${inv.id}`} className="font-medium text-primary hover:underline">
+                        #{inv.invoiceNumber}
+                      </Link>
+                      <Badge variant="outline" className="mt-1 block w-fit">{typeLabel(inv.type)}</Badge>
+                    </td>
+                    <td className="cell-recipient px-3 py-3">
+                      {inv.recipientName}
+                      <span className="block font-mono text-xs text-muted-foreground">{inv.referenceNumber}</span>
+                    </td>
+                    <td className="cell-amount px-3 py-3">
+                      €{inv.amount}
+                      {Number(inv.paidAmount) > 0 && inv.status !== 'paid' && (
+                        <span className="block text-xs text-[#8b6914]">{t('paidOfTotal', { paid: inv.paidAmount, total: inv.amount })}</span>
+                      )}
+                    </td>
+                    <td className={`cell-due px-3 py-3 ${inv.effective === 'overdue' ? 'text-[#a63d2a]' : 'text-muted-foreground'}`}>
+                      <span className="lg:hidden">{t('dueDate')} </span>{formatDate(inv.dueDate, locale)}
+                      {inv.effective === 'overdue' && (
+                        <span className="block text-xs">{t('daysOverdue', { count: daysOverdue(inv.dueDate, now) })}</span>
+                      )}
+                    </td>
+                    <td className="cell-status px-3 py-3">
+                      <Badge variant={statusVariant(inv.effective)}>{statusLabel(inv.effective)}</Badge>
+                    </td>
+                    <td className="cell-actions px-3 py-3">
+                      <InvoiceActions invoiceId={inv.id} status={inv.status} stacked />
+                    </td>
                   </tr>
-                </thead>
-                <tbody>
-                  {filtered.map((inv) => (
-                    <tr key={inv.id} className="border-b border-input last:border-0">
-                      <td className="px-3 py-3">
-                        <Link href={`/members/admin/invoices/${inv.id}`} className="font-medium text-primary hover:underline">
-                          #{inv.invoiceNumber}
-                        </Link>
-                        <Badge variant="outline" className="mt-1 block w-fit">{typeLabel(inv.type)}</Badge>
-                      </td>
-                      <td className="px-3 py-3">
-                        {inv.recipientName}
-                        <span className="block font-mono text-xs text-muted-foreground">{inv.referenceNumber}</span>
-                      </td>
-                      <td className="px-3 py-3">
-                        €{inv.amount}
-                        {Number(inv.paidAmount) > 0 && inv.status !== 'paid' && (
-                          <span className="block text-xs text-[#8b6914]">{t('paidOfTotal', { paid: inv.paidAmount, total: inv.amount })}</span>
-                        )}
-                      </td>
-                      <td className={`px-3 py-3 ${inv.effective === 'overdue' ? 'text-[#a63d2a]' : 'text-muted-foreground'}`}>
-                        {formatDate(inv.dueDate, locale)}
-                        {inv.effective === 'overdue' && (
-                          <span className="block text-xs">{t('daysOverdue', { count: daysOverdue(inv.dueDate, now) })}</span>
-                        )}
-                      </td>
-                      <td className="px-3 py-3">
-                        <Badge variant={statusVariant(inv.effective)}>{statusLabel(inv.effective)}</Badge>
-                      </td>
-                      <td className="px-3 py-3">
-                        <InvoiceActions invoiceId={inv.id} status={inv.status} stacked />
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </CardContent>
-        </Card>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
       )}
     </div>
   )

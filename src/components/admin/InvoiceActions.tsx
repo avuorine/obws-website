@@ -40,7 +40,7 @@ export function InvoiceActions({ invoiceId, status, stacked = false }: InvoiceAc
 
   return (
     <div className="flex flex-col items-start gap-1">
-      <div className={stacked ? 'flex flex-col items-stretch gap-1' : 'flex gap-2'}>
+      <div className={stacked ? 'flex flex-wrap gap-2 lg:flex-col lg:items-stretch' : 'flex flex-wrap gap-2'}>
         {status === 'draft' && (
           <Button variant="outline" size="sm" onClick={() => run(() => sendInvoice(invoiceId))} disabled={isPending}>
             {isPending ? t('sending') : t('sendInvoice')}

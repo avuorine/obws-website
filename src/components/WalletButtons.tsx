@@ -12,17 +12,17 @@ interface WalletButtonsProps {
  */
 export function WalletButtons({ appleLabel, googleLabel }: WalletButtonsProps) {
   return (
-    <div className="flex flex-wrap gap-3">
+    <div className="grid max-w-md gap-3">
       <a
         href="/api/wallet/apple"
-        className="inline-flex items-center gap-2 rounded-lg bg-black px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-black/80"
+        className="flex min-h-12 items-center justify-center gap-2 rounded-md border border-input px-4 py-2.5 text-center text-sm font-medium transition-colors hover:border-primary hover:bg-accent"
       >
         <Apple className="h-5 w-5" />
         {appleLabel}
       </a>
       <a
         href="/api/wallet/google"
-        className="inline-flex items-center gap-2 rounded-lg bg-black px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-black/80"
+        className="flex min-h-12 items-center justify-center gap-2 rounded-md border border-input px-4 py-2.5 text-center text-sm font-medium transition-colors hover:border-primary hover:bg-accent"
       >
         <Wallet className="h-5 w-5" />
         {googleLabel}

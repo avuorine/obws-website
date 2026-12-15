@@ -1,5 +1,7 @@
 {
   "common": {
+    "expandAll": "Expand all",
+    "collapseAll": "Collapse all",
     "home": "Home",
     "membership": "Membership",
     "board": "Board",
@@ -12,6 +14,21 @@
     "menu": "Menu",
     "privacyPolicy": "Privacy Policy",
     "termsOfUse": "Terms of Use"
+  },
+  "navigation": {
+    "about": "About the society",
+    "publicSite": "Public website",
+    "myPages": "My pages",
+    "benefits": "Card & benefits",
+    "account": "My account",
+    "card": "Card",
+    "directory": "Member directory",
+    "activities": "Activities",
+    "finances": "Finances",
+    "closeMenu": "Close menu",
+    "skip": "Skip to content",
+    "cookies": "Cookies",
+    "logoutError": "Unable to log out. Please try again."
   },
   "landing": {
     "associationName": "Österbottens Whiskysällskap rf.",
@@ -208,6 +225,8 @@
     "marketingEmailsDescription": "Receive emails about events and news."
   },
   "membershipCard": {
+    "enlargeQr": "Enlarge QR code",
+    "closeQr": "Close QR code",
     "title": "Membership card",
     "member": "Member",
     "memberNumber": "Member number",

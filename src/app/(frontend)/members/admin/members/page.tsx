@@ -6,7 +6,6 @@ import { sql, count, desc, eq, and, getTableColumns } from 'drizzle-orm'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { formatDate } from '@/lib/format-date'
-import { Card, CardContent } from '@/components/ui/card'
 import { Download } from 'lucide-react'
 import { requireAdmin } from '@/lib/admin-guard'
 
@@ -59,7 +58,7 @@ export default async function AdminMembersPage({
     return qs ? `/members/admin/members?${qs}` : '/members/admin/members'
   }
   const pill = (active: boolean) =>
-    `rounded-full px-3 py-1 text-sm font-medium transition-colors ${
+    `inline-flex min-h-11 items-center rounded-md px-3 py-1 text-sm font-medium transition-colors ${
       active ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:bg-accent'
     }`
 
@@ -105,81 +104,79 @@ export default async function AdminMembersPage({
       {members.length === 0 ? (
         <p className="text-muted-foreground">{t('noMembers')}</p>
       ) : (
-        <Card>
-          <CardContent className="p-0">
-            <div className="overflow-x-auto">
-              <table className="data-table w-full text-sm">
-                <thead>
-                  <tr className="border-b border-input text-left">
-                    <th className="px-4 py-3 font-medium">{t('memberNumber')}</th>
-                    <th className="px-4 py-3 font-medium">{t('name')}</th>
-                    <th className="px-4 py-3 font-medium">{t('email')}</th>
-                    <th className="px-4 py-3 font-medium">{t('status')}</th>
-                    <th className="px-4 py-3 font-medium">{t('memberSince')}</th>
-                    {latestPeriod && <th className="px-4 py-3 font-medium">{t('feeColumn')}</th>}
+        <div>
+          <div className="overflow-x-auto">
+            <table className="data-table member-records member-members w-full text-sm">
+              <thead>
+                <tr className="border-b border-input text-left">
+                  <th className="px-4 py-3 font-medium">{t('memberNumber')}</th>
+                  <th className="px-4 py-3 font-medium">{t('name')}</th>
+                  <th className="px-4 py-3 font-medium">{t('email')}</th>
+                  <th className="px-4 py-3 font-medium">{t('status')}</th>
+                  <th className="px-4 py-3 font-medium">{t('memberSince')}</th>
+                  {latestPeriod && <th className="px-4 py-3 font-medium">{t('feeColumn')}</th>}
+                </tr>
+              </thead>
+              <tbody>
+                {members.map((m) => (
+                  <tr key={m.id} className="border-b border-input last:border-0">
+                    <td className="cell-number px-4 py-3 text-muted-foreground"><span className="lg:hidden">#</span>{m.memberNumber ?? '—'}</td>
+                    <td className="cell-title px-4 py-3">
+                      <Link
+                        href={`/members/admin/members/${m.id}`}
+                        className="font-medium text-primary hover:underline"
+                      >
+                        {m.name}
+                      </Link>
+                    </td>
+                    <td className="cell-email px-4 py-3 text-muted-foreground">{m.email}</td>
+                    <td className="cell-status px-4 py-3">
+                      <Badge variant={statusVariant(m.status)}>
+                        {t(m.status as 'active' | 'inactive' | 'honorary')}
+                      </Badge>
+                    </td>
+                    <td className="cell-since px-4 py-3 text-muted-foreground">
+                      <span className="lg:hidden">{t('memberSince')} </span>{formatDate(m.memberSince, locale)}
+                    </td>
+                    {latestPeriod && (
+                      <td className="cell-fee px-4 py-3">
+                        {m.feeStatus ? (
+                          <Badge variant={m.feeStatus === 'paid' ? 'success' : 'warning'}>{t(m.feeStatus)}</Badge>
+                        ) : (
+                          <span className="text-muted-foreground">—</span>
+                        )}
+                      </td>
+                    )}
                   </tr>
-                </thead>
-                <tbody>
-                  {members.map((m) => (
-                    <tr key={m.id} className="border-b border-input last:border-0">
-                      <td className="px-4 py-3 text-muted-foreground">{m.memberNumber ?? '—'}</td>
-                      <td className="px-4 py-3">
-                        <Link
-                          href={`/members/admin/members/${m.id}`}
-                          className="font-medium text-primary hover:underline"
-                        >
-                          {m.name}
-                        </Link>
-                      </td>
-                      <td className="px-4 py-3 text-muted-foreground">{m.email}</td>
-                      <td className="px-4 py-3">
-                        <Badge variant={statusVariant(m.status)}>
-                          {t(m.status as 'active' | 'inactive' | 'honorary')}
-                        </Badge>
-                      </td>
-                      <td className="px-4 py-3 text-muted-foreground">
-                        {formatDate(m.memberSince, locale)}
-                      </td>
-                      {latestPeriod && (
-                        <td className="px-4 py-3">
-                          {m.feeStatus ? (
-                            <Badge variant={m.feeStatus === 'paid' ? 'success' : 'warning'}>{t(m.feeStatus)}</Badge>
-                          ) : (
-                            <span className="text-muted-foreground">—</span>
-                          )}
-                        </td>
-                      )}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                ))}
+              </tbody>
+            </table>
+          </div>
 
-            {totalPages > 1 && (
-              <div className="flex items-center justify-between border-t border-input px-4 py-3">
-                <p className="text-sm text-muted-foreground">
-                  {t('pageOf', { current: currentPage, total: totalPages })}
-                </p>
-                <div className="flex gap-2">
-                  {currentPage > 1 && (
-                    <Button variant="outline" size="sm" asChild>
-                      <Link href={`${feeHref(feeFilter)}${feeFilter === 'all' ? '?' : '&'}page=${currentPage - 1}`}>
-                        {t('previous')}
-                      </Link>
-                    </Button>
-                  )}
-                  {currentPage < totalPages && (
-                    <Button variant="outline" size="sm" asChild>
-                      <Link href={`${feeHref(feeFilter)}${feeFilter === 'all' ? '?' : '&'}page=${currentPage + 1}`}>
-                        {t('next')}
-                      </Link>
-                    </Button>
-                  )}
-                </div>
+          {totalPages > 1 && (
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-input py-3">
+              <p className="text-sm text-muted-foreground">
+                {t('pageOf', { current: currentPage, total: totalPages })}
+              </p>
+              <div className="flex gap-2">
+                {currentPage > 1 && (
+                  <Button variant="outline" size="sm" asChild>
+                    <Link href={`${feeHref(feeFilter)}${feeFilter === 'all' ? '?' : '&'}page=${currentPage - 1}`}>
+                      {t('previous')}
+                    </Link>
+                  </Button>
+                )}
+                {currentPage < totalPages && (
+                  <Button variant="outline" size="sm" asChild>
+                    <Link href={`${feeHref(feeFilter)}${feeFilter === 'all' ? '?' : '&'}page=${currentPage + 1}`}>
+                      {t('next')}
+                    </Link>
+                  </Button>
+                )}
               </div>
-            )}
-          </CardContent>
-        </Card>
+            </div>
+          )}
+        </div>
       )}
     </div>
   )

@@ -51,64 +51,92 @@ export function MembershipForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
-      <div className="grid gap-5 sm:grid-cols-2">
-        <Field label={t('firstName')} error={errors.firstName && t('requiredField')}>
+    <form onSubmit={handleSubmit(onSubmit)} className="public-form space-y-4" noValidate>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field id="firstName" label={t('firstName')} error={errors.firstName && t('requiredField')}>
           <Input
             {...register('firstName')}
+            id="firstName"
+            type="text"
+            autoComplete="given-name"
+            aria-invalid={!!errors.firstName}
+            aria-describedby={errors.firstName && 'firstName-error'}
             className={cn(errors.firstName && 'border-destructive')}
           />
         </Field>
-        <Field label={t('lastName')} error={errors.lastName && t('requiredField')}>
+        <Field id="lastName" label={t('lastName')} error={errors.lastName && t('requiredField')}>
           <Input
             {...register('lastName')}
+            id="lastName"
+            type="text"
+            autoComplete="family-name"
+            aria-invalid={!!errors.lastName}
+            aria-describedby={errors.lastName && 'lastName-error'}
             className={cn(errors.lastName && 'border-destructive')}
           />
         </Field>
       </div>
 
-      <Field label={t('email')} error={errors.email && t('invalidEmail')}>
+      <Field id="email" label={t('email')} error={errors.email && t('invalidEmail')}>
         <Input
           {...register('email')}
+          id="email"
           type="email"
+          autoComplete="email"
+          aria-invalid={!!errors.email}
+          aria-describedby={errors.email && 'email-error'}
           className={cn(errors.email && 'border-destructive')}
         />
       </Field>
 
-      <Field label={t('phone')} error={errors.phone && t('invalidPhone')}>
-        <PhoneInput control={control} name="phone" error={!!errors.phone} />
+      <Field id="phone" label={t('phone')} error={errors.phone && t('invalidPhone')}>
+        <PhoneInput control={control} id="phone" name="phone" error={!!errors.phone} />
       </Field>
 
-      <Field label={t('municipality')} error={errors.municipality && t('selectMunicipality')}>
-        <Controller
-          control={control}
-          name="municipality"
-          render={({ field }) => (
-            <MunicipalitySelect
-              name={field.name}
-              value={field.value ?? ''}
-              onChange={field.onChange}
-              onBlur={field.onBlur}
-              error={errors.municipality?.message}
-            />
-          )}
-        />
-      </Field>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field
+          id="municipality"
+          label={t('municipality')}
+          error={errors.municipality && t('selectMunicipality')}
+        >
+          <Controller
+            control={control}
+            name="municipality"
+            render={({ field }) => (
+              <MunicipalitySelect
+                id={field.name}
+                name={field.name}
+                value={field.value ?? ''}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                error={errors.municipality?.message}
+              />
+            )}
+          />
+        </Field>
 
-      <Field label={t('dateOfBirth')} error={errors.dateOfBirth && t('mustBe18')}>
-        <Controller
-          control={control}
-          name="dateOfBirth"
-          render={({ field }) => (
-            <DatePicker
-              value={field.value}
-              onChange={field.onChange}
-              onBlur={field.onBlur}
-              maxDate={maxDob}
-            />
-          )}
-        />
-      </Field>
+        <Field
+          id="dateOfBirth"
+          label={t('dateOfBirth')}
+          error={errors.dateOfBirth && t('mustBe18')}
+        >
+          <Controller
+            control={control}
+            name="dateOfBirth"
+            render={({ field }) => (
+              <DatePicker
+                id={field.name}
+                error={!!errors.dateOfBirth}
+                ref={field.ref}
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                maxDate={maxDob}
+              />
+            )}
+          />
+        </Field>
+      </div>
 
       <div>
         <Controller
@@ -116,17 +144,24 @@ export function MembershipForm() {
           name="privacyConsent"
           defaultValue={false}
           render={({ field }) => (
-            <div className="flex items-start gap-2">
+            <div className="flex min-h-11 items-center gap-2.5">
               <Checkbox
                 id="privacyConsent"
                 checked={field.value}
                 onCheckedChange={field.onChange}
-                className={cn(errors.privacyConsent && 'border-destructive')}
+                aria-invalid={!!errors.privacyConsent}
+                aria-describedby={errors.privacyConsent && 'privacyConsent-error'}
+                className={cn('size-5', errors.privacyConsent && 'border-destructive')}
               />
-              <label htmlFor="privacyConsent" className="text-sm leading-tight">
+              <label htmlFor="privacyConsent" className="cursor-pointer py-3 text-sm">
                 {t.rich('privacyConsent', {
                   link: (chunks) => (
-                    <a href="/privacy" target="_blank" className="underline hover:text-foreground">
+                    <a
+                      href="/privacy"
+                      target="_blank"
+                      rel="noopener"
+                      className="underline underline-offset-3 hover:text-brand"
+                    >
                       {chunks}
                     </a>
                   ),
@@ -136,13 +171,13 @@ export function MembershipForm() {
           )}
         />
         {errors.privacyConsent && (
-          <p className="mt-1 text-sm text-destructive">{t('mustAcceptPrivacy')}</p>
+          <p id="privacyConsent-error" className="mt-1 text-sm text-destructive">
+            {t('mustAcceptPrivacy')}
+          </p>
         )}
       </div>
 
-      {status === 'error' && (
-        <Alert variant="destructive">{t('error')}</Alert>
-      )}
+      {status === 'error' && <Alert variant="destructive">{t('error')}</Alert>}
 
       <Button type="submit" disabled={status === 'submitting'} size="lg" className="w-full">
         {status === 'submitting' ? t('submitting') : t('submit')}
@@ -152,19 +187,27 @@ export function MembershipForm() {
 }
 
 function Field({
+  id,
   label,
   error,
   children,
 }: {
+  id: keyof MembershipFormData
   label: string
   error?: string | false
   children: React.ReactNode
 }) {
   return (
-    <div>
-      <Label>{label}</Label>
+    <div className="min-w-0">
+      <Label htmlFor={id} className="mb-1.5">
+        {label}
+      </Label>
       {children}
-      {error && <p className="mt-1 text-sm text-destructive">{error}</p>}
+      {error && (
+        <p id={`${id}-error`} className="mt-1 text-sm text-destructive">
+          {error}
+        </p>
+      )}
     </div>
   )
 }

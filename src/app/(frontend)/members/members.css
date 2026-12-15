@@ -1,0 +1,352 @@
+/* Private pages inherit Charter's palette, fonts and outer gutters. */
+.member-area {
+  --member-space: clamp(24px, 3vw, 40px);
+  --member-inset: clamp(18px, 2.4vw, 32px);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.member-area h1 {
+  font: 600 clamp(2.125rem, 4vw, 3.25rem) / 1.15 var(--font-serif);
+  letter-spacing: -0.028em;
+  text-wrap: balance;
+}
+
+.member-area h2 {
+  font: 600 clamp(1.45rem, 2.25vw, 1.85rem) / 1.2 var(--font-serif);
+  letter-spacing: -0.02em;
+}
+
+.member-area .flex:has(> h1) {
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.member-area .flex:has(> [data-slot='button'] + [data-slot='button']) {
+  flex-wrap: wrap;
+}
+
+.member-area [data-slot='button'] {
+  max-width: 100%;
+  height: auto;
+  min-height: 44px;
+  white-space: normal;
+  text-align: center;
+  font-size: 0.875rem;
+  border-radius: var(--radius-md);
+}
+
+.member-area :is(input:not([type='checkbox'], [type='radio']), select, textarea) {
+  max-width: 100%;
+  min-width: 0;
+  font-size: 1rem;
+}
+
+.member-area :is(input:not([type='checkbox'], [type='radio'], [type='hidden']), select) {
+  min-height: 44px;
+}
+
+.member-columns {
+  display: grid;
+  gap: var(--member-space);
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .member-columns {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  }
+
+  .member-overview {
+    grid-template-areas:
+      'events card'
+      'events community';
+    grid-template-rows: auto 1fr;
+  }
+
+  .member-overview > .member-pass { grid-area: card; }
+  .member-overview > .member-program { grid-area: events; }
+  .member-overview > .member-community { grid-area: community; }
+}
+
+/* The linked summary has no QR code. Only the full card carries the check-in token. */
+.member-pass {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: var(--color-primary-foreground);
+  background: var(--color-primary);
+  padding: var(--member-inset);
+  border-radius: 0.625rem;
+  width: 100%;
+  max-width: 38rem;
+  container-type: inline-size;
+}
+
+.member-pass::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: auto -60% -96% 32%;
+  aspect-ratio: 1;
+  background: repeating-radial-gradient(circle closest-side, currentColor 0 0.8px, transparent 1.4px 11px);
+  opacity: 0.11;
+  border-radius: 50%;
+}
+
+.member-seal {
+  flex: none;
+  width: clamp(52px, 18%, 88px);
+  height: auto;
+  border-radius: 50%;
+  background: var(--color-parchment);
+}
+
+.member-qr {
+  width: clamp(7.5rem, 34%, 11rem);
+  aspect-ratio: 1;
+}
+
+.member-qr-large {
+  margin: auto;
+  width: min(26rem, 92vw, 100dvh - 5rem);
+  color: var(--color-primary);
+  background: white;
+  border-radius: var(--radius-md);
+}
+
+.member-qr-large::backdrop {
+  background: rgb(36 18 2 / 74%);
+}
+
+.member-qr img,
+.member-qr-large img {
+  image-rendering: pixelated;
+}
+
+@container (width < 17rem) {
+  .member-pass > :has(.member-qr) {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .member-qr {
+    align-self: center;
+    width: 70%;
+  }
+}
+
+.member-event {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding-block: 1.25rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.member-event time { grid-row: 1 / 3; }
+.member-event .member-event-status { grid-column: 2; }
+
+@media (min-width: 640px) {
+  .member-event {
+    grid-template-columns: 3.75rem minmax(0, 1fr) auto;
+    column-gap: 1.5rem;
+  }
+  .member-event time,
+  .member-event .member-event-status { grid-area: auto; }
+}
+
+.member-event-facts > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-block: 0.875rem;
+  gap: 1.25rem;
+  font-size: 0.9375rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.member-event-facts > div:first-child {
+  border-top: 1px solid var(--color-border);
+}
+
+.member-event-facts p {
+  text-align: right;
+}
+
+.member-event-facts + div {
+  margin-top: 1.5rem;
+}
+
+.member-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  row-gap: 1.5rem;
+  padding-block: 1.5rem;
+  border-block: 1px solid var(--color-border);
+  font-size: 0.875rem;
+  color: var(--color-muted-foreground);
+}
+
+.member-metrics > * {
+  padding-inline: var(--member-inset);
+  border-left: 1px solid var(--color-border);
+}
+
+.member-metrics > :first-child {
+  border-left: 0;
+  padding-left: 0;
+}
+
+.member-metrics strong {
+  display: block;
+  margin-block: 0.25rem;
+  font: 600 clamp(1.45rem, 2.8vw, 2.4rem) / 1.25 var(--font-serif);
+  font-variant-numeric: lining-nums;
+}
+
+.member-metrics a > :first-child {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-color: var(--color-border);
+}
+
+.member-metrics a:is(:hover, [aria-current]) > :first-child {
+  text-decoration-color: currentColor;
+  color: var(--color-brand);
+}
+
+.member-activity {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding-block: 1rem;
+  font-size: 0.9375rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.member-activity:hover {
+  background: var(--color-card);
+}
+
+.member-activity p {
+  color: var(--color-muted-foreground);
+  font-size: 0.875rem;
+}
+
+@media (min-width: 800px) {
+  .member-metrics:has(> :nth-child(4)) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 799px) {
+  .member-metrics > :nth-child(odd) {
+    border-left: 0;
+    padding-left: 0;
+  }
+}
+
+/* Browseable records wrap on phones. Reconciliation tools with multiple
+   editable columns retain their own horizontally scrollable tables. */
+.member-area .data-table th {
+  font-size: 0.8125rem;
+  color: var(--color-muted-foreground);
+  font-weight: 600;
+}
+
+.member-area .data-table tbody tr:is(:hover, :focus-within) {
+  background: var(--color-card);
+}
+
+.member-area .data-table a {
+  text-decoration: underline;
+  text-decoration-color: var(--color-border);
+  text-underline-offset: 0.2em;
+}
+
+.member-area .data-table a:hover {
+  text-decoration-color: currentColor;
+}
+
+.member-records :is(td, th) {
+  white-space: normal;
+  padding-inline: 0.6rem;
+}
+
+.member-records .cell-title a {
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+
+@media (width < 64rem) {
+  .member-records,
+  .member-records tbody { display: block; }
+
+  .member-records thead {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+
+  .member-records tr {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+    align-items: center;
+    gap: 0.35rem 0.75rem;
+    padding-block: 1rem;
+    border-color: var(--color-border);
+  }
+
+  .member-records td { min-width: 0; padding: 0; }
+  .member-records .cell-title { grid-area: title; }
+  .member-records .cell-status { grid-area: status; text-align: right; }
+  .member-records .cell-order { grid-area: sort; text-align: right; }
+  .member-records .cell-title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .member-records tr:focus-within {
+    outline: 2px solid var(--color-brand);
+    outline-offset: -2px;
+  }
+
+  .member-members tr {
+    grid-template-areas: 'title title status' 'number email fee' 'since since since';
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, auto);
+  }
+  .member-members .cell-number { grid-area: number; }
+  .member-members .cell-email { grid-area: email; }
+  .member-members .cell-fee { grid-area: fee; text-align: right; }
+  .member-members .cell-since { grid-area: since; font-size: 0.8125rem; }
+
+  .member-events tr {
+    grid-template-areas: 'title status' 'datetime datetime' 'category count';
+  }
+  .member-events .cell-datetime { grid-area: datetime; }
+  .member-events .cell-category { grid-area: category; }
+  .member-events .cell-count { grid-area: count; text-align: right; }
+
+  .member-invoices tr {
+    grid-template-areas: 'title amount' 'recipient status' 'due due' 'actions actions';
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+  }
+  .member-invoices .cell-amount { grid-area: amount; text-align: right; font-weight: 600; }
+  .member-invoices .cell-recipient { grid-area: recipient; }
+  .member-invoices .cell-due { grid-area: due; font-size: 0.8125rem; }
+  .member-invoices .cell-actions { grid-area: actions; position: relative; }
+  .member-invoices .cell-actions:has(button) { padding-top: 0.5rem; }
+  .member-invoices .cell-actions [data-slot='button'] { padding-inline: 0.75rem; }
+
+  .member-discounts tr { grid-template-areas: 'title status' 'offer sort'; }
+  .member-discounts .cell-offer { grid-area: offer; }
+  .member-categories tr { grid-template-areas: 'title sort' 'name name'; }
+  .member-categories .cell-name { grid-area: name; }
+}

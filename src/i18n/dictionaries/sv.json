@@ -1,5 +1,7 @@
 {
   "common": {
+    "expandAll": "Visa alla",
+    "collapseAll": "Dölj alla",
     "home": "Hem",
     "membership": "Medlemskap",
     "board": "Styrelsen",
@@ -12,6 +14,21 @@
     "menu": "Meny",
     "privacyPolicy": "Integritetspolicy",
     "termsOfUse": "Användarvillkor"
+  },
+  "navigation": {
+    "about": "Om föreningen",
+    "publicSite": "Föreningens webbplats",
+    "myPages": "Mina sidor",
+    "benefits": "Kort & förmåner",
+    "account": "Mitt konto",
+    "card": "Kort",
+    "directory": "Medlemsregister",
+    "activities": "Aktiviteter",
+    "finances": "Ekonomi",
+    "closeMenu": "Stäng menyn",
+    "skip": "Hoppa till innehållet",
+    "cookies": "Kakor",
+    "logoutError": "Det gick inte att logga ut. Försök igen."
   },
   "landing": {
     "associationName": "Österbottens Whiskysällskap rf.",
@@ -208,6 +225,8 @@
     "marketingEmailsDescription": "Ta emot e-post om evenemang och nyheter."
   },
   "membershipCard": {
+    "enlargeQr": "Förstora QR-koden",
+    "closeQr": "Stäng QR-koden",
     "title": "Medlemskort",
     "member": "Medlem",
     "memberNumber": "Medlemsnummer",

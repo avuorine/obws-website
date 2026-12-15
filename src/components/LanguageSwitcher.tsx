@@ -3,43 +3,41 @@
 import { useLocale, useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
 import { useTransition } from 'react'
-import { cn } from '@/lib/utils'
+import styles from './navigation.module.css'
 
 const locales = [
-  { code: 'sv', label: 'SV' },
-  { code: 'fi', label: 'FI' },
-  { code: 'en', label: 'EN' },
+  { code: 'sv', name: 'Svenska' },
+  { code: 'fi', name: 'Suomi' },
+  { code: 'en', name: 'English' },
 ] as const
 
-export function LanguageSwitcher() {
+export function LanguageSwitcher({ onSelect }: { onSelect?: () => void }) {
   const currentLocale = useLocale()
   const router = useRouter()
   const t = useTranslations('common')
   const [isPending, startTransition] = useTransition()
 
   function switchLocale(locale: string) {
+    onSelect?.()
+    if (locale === currentLocale) return
     document.cookie = `locale=${locale};path=/;max-age=${60 * 60 * 24 * 365};samesite=lax`
-    startTransition(() => {
-      router.refresh()
-    })
+    startTransition(() => router.refresh())
   }
 
   return (
-    <div className="flex items-center gap-1" role="group" aria-label={t('language')}>
-      {locales.map(({ code, label }) => (
+    <div className={styles.languages} role="group" aria-label={t('language')}>
+      {locales.map(({ code, name }) => (
         <button
           key={code}
+          type="button"
+          lang={code}
+          title={name}
+          aria-label={name}
           onClick={() => switchLocale(code)}
           disabled={isPending}
-          className={cn(
-            'rounded px-2 py-1 text-xs font-medium transition-colors',
-            currentLocale === code
-              ? 'bg-primary text-primary-foreground'
-              : 'text-muted-foreground hover:bg-primary/10 hover:text-primary',
-          )}
-          aria-current={currentLocale === code ? 'true' : undefined}
+          aria-pressed={currentLocale === code}
         >
-          {label}
+          {code.toUpperCase()}
         </button>
       ))}
     </div>

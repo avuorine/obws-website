@@ -31,12 +31,14 @@ export default async function FrontendLayout({ children }: { children: React.Rea
 
   return (
     <html lang={locale} className={`${inter.variable} ${playfair.variable}`}>
-      <body className="flex min-h-screen flex-col font-sans">
+      <body className="flex min-h-dvh flex-col font-sans">
         <NextIntlClientProvider messages={messages}>
           <Header />
-          <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-10 wide:max-w-7xl">{children}</main>
-          <Footer />
+          <main id="main" tabIndex={-1} className="site-main wide:max-w-7xl">
+            {children}
+          </main>
           <CookieConsent />
+          <Footer />
         </NextIntlClientProvider>
         <AnalyticsWrapper />
       </body>

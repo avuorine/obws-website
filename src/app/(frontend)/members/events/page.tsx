@@ -49,7 +49,7 @@ export default async function EventsPage() {
       {allEvents.length === 0 ? (
         <p className="text-muted-foreground">{t('noEvents')}</p>
       ) : (
-        <div className="space-y-4">
+        <div className="border-b border-border">
           {allEvents.map((event, i) => {
             const ep = getDatePartsInTz(event.date)
             const monthKey = `${ep.year}-${ep.month}`

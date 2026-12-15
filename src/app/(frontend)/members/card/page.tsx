@@ -1,4 +1,3 @@
-import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getTranslations, getLocale } from 'next-intl/server'
 import QRCode from 'qrcode'
@@ -24,45 +23,29 @@ export default async function MembershipCardPage() {
     memberId: card.memberId,
     memberNumber: card.memberNumber,
   })
-  const qrDataUrl = await QRCode.toDataURL(token, { margin: 0, width: 192 })
-
-  const statusLabel = card.isHonorary
-    ? t('statusHonorary')
-    : card.status === 'inactive'
-      ? t('statusInactive')
-      : t('statusActive')
+  // Keep the four-module quiet zone at both the card and expanded sizes.
+  const qrDataUrl = await QRCode.toDataURL(token, { margin: 4, scale: 8 })
 
   return (
     <div>
-      <h1 className="mb-6 font-serif text-3xl font-bold">{t('title')}</h1>
-
-      <MembershipCard
-        associationName={settings.name}
-        fullName={card.fullName}
-        memberNumber={card.memberNumber}
-        statusLabel={statusLabel}
-        memberLabel={t('member')}
-        statusFieldLabel={t('status')}
-        memberSinceLabel={t('memberSince')}
-        memberSinceValue={card.memberSince ? formatDate(card.memberSince, locale) : ''}
-        isValid={card.isValid}
-        qrDataUrl={qrDataUrl}
-      />
-
-      {!card.isValid && (
-        <p className="mt-4 max-w-md rounded-md border border-amber/40 bg-amber/10 p-3 text-sm text-whisky-light">
-          {t('inactiveNotice')}
-        </p>
-      )}
-
-      <div className="mt-6">
-        <WalletButtons appleLabel={t('addToApple')} googleLabel={t('addToGoogle')} />
-        <p className="mt-3 max-w-md text-sm text-muted-foreground">{t('qrHelp')}</p>
-        {card.isValid && (
-          <Link href="/members/discounts" className="mt-3 inline-block text-sm font-medium text-primary hover:underline">
-            {t('discountsLink')}
-          </Link>
-        )}
+      <h1 className="mb-[var(--member-space)]">{t('title')}</h1>
+      <div className="member-columns">
+        <MembershipCard
+          associationName={settings.name}
+          card={card}
+          memberSinceValue={card.memberSince ? formatDate(card.memberSince, locale) : ''}
+          qrDataUrl={qrDataUrl}
+        />
+        <section>
+          <h2>Wallet</h2>
+          {!card.isValid && (
+            <p className="mt-4 rounded-md border border-amber/40 bg-amber/10 p-3 text-sm text-whisky-light">
+              {t('inactiveNotice')}
+            </p>
+          )}
+          <p className="my-5 max-w-md text-muted-foreground">{t('qrHelp')}</p>
+          <WalletButtons appleLabel={t('addToApple')} googleLabel={t('addToGoogle')} />
+        </section>
       </div>
     </div>
   )

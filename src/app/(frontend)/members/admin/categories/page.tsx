@@ -4,7 +4,6 @@ import { db } from '@/db'
 import { eventCategories } from '@/db/schema'
 import { getLocalized } from '@/lib/localize'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
 import { requireAdmin } from '@/lib/admin-guard'
 
 export default async function AdminCategoriesPage() {
@@ -29,39 +28,37 @@ export default async function AdminCategoriesPage() {
       {categories.length === 0 ? (
         <p className="text-muted-foreground">{t('noCategories')}</p>
       ) : (
-        <Card>
-          <CardContent className="p-0">
-            <div className="overflow-x-auto">
-              <table className="data-table w-full text-sm">
-                <thead>
-                  <tr className="border-b border-input text-left">
-                    <th className="px-4 py-3 font-medium">{t('slug')}</th>
-                    <th className="px-4 py-3 font-medium">{t('name')}</th>
-                    <th className="px-4 py-3 font-medium">{t('sortOrder')}</th>
+        <div>
+          <div className="overflow-x-auto">
+            <table className="data-table member-records member-categories w-full text-sm">
+              <thead>
+                <tr className="border-b border-input text-left">
+                  <th className="px-4 py-3 font-medium">{t('slug')}</th>
+                  <th className="px-4 py-3 font-medium">{t('name')}</th>
+                  <th className="px-4 py-3 font-medium">{t('sortOrder')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {categories.map((cat) => (
+                  <tr key={cat.id} className="border-b border-input last:border-0">
+                    <td className="cell-title px-4 py-3">
+                      <Link
+                        href={`/members/admin/categories/${cat.id}`}
+                        className="font-medium text-primary hover:underline"
+                      >
+                        {cat.slug}
+                      </Link>
+                    </td>
+                    <td className="cell-name px-4 py-3 text-muted-foreground">
+                      {getLocalized(cat.nameLocales, locale)}
+                    </td>
+                    <td className="cell-order px-4 py-3 text-muted-foreground"><span className="lg:hidden">{t('sortOrder')} · </span>{cat.sortOrder}</td>
                   </tr>
-                </thead>
-                <tbody>
-                  {categories.map((cat) => (
-                    <tr key={cat.id} className="border-b border-input last:border-0">
-                      <td className="px-4 py-3">
-                        <Link
-                          href={`/members/admin/categories/${cat.id}`}
-                          className="font-medium text-primary hover:underline"
-                        >
-                          {cat.slug}
-                        </Link>
-                      </td>
-                      <td className="px-4 py-3 text-muted-foreground">
-                        {getLocalized(cat.nameLocales, locale)}
-                      </td>
-                      <td className="px-4 py-3 text-muted-foreground">{cat.sortOrder}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </CardContent>
-        </Card>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
       )}
     </div>
   )

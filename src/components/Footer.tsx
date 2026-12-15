@@ -1,19 +1,30 @@
 import { useTranslations } from 'next-intl'
 import Link from 'next/link'
+import { CookieSettings } from './CookieConsent'
+import styles from './navigation.module.css'
+
+export function LegalLinks({ onNavigate }: { onNavigate?: () => void }) {
+  const t = useTranslations('common')
+  return (
+    <div className={styles.legal}>
+      <Link href="/privacy" onNavigate={onNavigate}>
+        {t('privacyPolicy')}
+      </Link>
+      <Link href="/terms" onNavigate={onNavigate}>
+        {t('termsOfUse')}
+      </Link>
+      <CookieSettings onNavigate={onNavigate} />
+    </div>
+  )
+}
 
 export function Footer() {
   const t = useTranslations('common')
-
   return (
-    <footer className="border-t border-border">
-      <div className="mx-auto flex max-w-5xl wide:max-w-7xl flex-wrap items-center justify-center gap-x-4 px-6 py-6 text-center text-sm text-muted-foreground">
+    <footer className={styles.footer}>
+      <div>
         <span>{t('footer', { year: new Date().getFullYear() })}</span>
-        <Link href="/privacy" className="underline hover:text-foreground">
-          {t('privacyPolicy')}
-        </Link>
-        <Link href="/terms" className="underline hover:text-foreground">
-          {t('termsOfUse')}
-        </Link>
+        <LegalLinks />
       </div>
     </footer>
   )

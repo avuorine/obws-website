@@ -258,7 +258,7 @@ export function EventRsvp({
 
       {showOverdueNotice && <Alert variant="warning">{t('overdueBlockedShort')}</Alert>}
 
-      <div className="flex gap-3">
+      <div className="flex flex-wrap gap-3">
         {canRegister && (
           <Button onClick={() => openDialog('register')} disabled={isPending}>
             {isPending ? t('registering') : t('register')}
@@ -300,7 +300,7 @@ export function EventRsvp({
           {isGuestRegistrationOpen && guestCount >= maxGuestsPerMember && !(userStatus === 'registered' && isFull) && (
             <p className="text-sm text-muted-foreground">{t('guestLimitReached')}</p>
           )}
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-3">
             {canAddGuest && (
               <Button variant="outline" size="sm" onClick={() => openDialog('guest')} disabled={isPending}>
                 {t('addGuest')}
@@ -318,9 +318,9 @@ export function EventRsvp({
       {error && <Alert variant="destructive">{error}</Alert>}
 
       <Dialog open={dialog !== null} onOpenChange={(open) => !open && setDialog(null)}>
-        <DialogContent>
+        <DialogContent className="max-h-[90dvh] overflow-y-auto [overflow-wrap:anywhere] [&_button]:min-h-11 [&_button]:whitespace-normal">
           <DialogHeader>
-            <DialogTitle>{dialog === 'guest' ? t('bindingGuestTitle') : t('bindingTitle')}</DialogTitle>
+            <DialogTitle className="pr-6 font-serif text-2xl">{dialog === 'guest' ? t('bindingGuestTitle') : t('bindingTitle')}</DialogTitle>
             <DialogDescription>
               {eventTitle} · {formatDateTime(eventDate, locale)}
               {price && <> · {price} € / {t('perPerson')}</>}

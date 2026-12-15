@@ -6,7 +6,6 @@ import { eq, asc, sql } from 'drizzle-orm'
 import { getLocalized } from '@/lib/localize'
 import { formatDateTime } from '@/lib/format-date'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
 import { StatusBadge } from '@/components/admin/StatusBadge'
 import { Download } from 'lucide-react'
 import { requireAdmin } from '@/lib/admin-guard'
@@ -96,7 +95,7 @@ export default async function AdminEventsPage({
             <Link
               key={s}
               href={s === 'all' ? '/members/admin/events' : `/members/admin/events?status=${s}`}
-              className={`rounded-full px-3 py-1 text-sm font-medium transition-colors ${
+              className={`inline-flex min-h-11 items-center rounded-md px-3 py-1 text-sm font-medium transition-colors ${
                 isActive
                   ? 'bg-primary text-primary-foreground'
                   : 'bg-muted text-muted-foreground hover:bg-accent'
@@ -111,54 +110,52 @@ export default async function AdminEventsPage({
       {filtered.length === 0 ? (
         <p className="text-muted-foreground">{t('noEvents')}</p>
       ) : (
-        <Card>
-          <CardContent className="p-0">
-            <div className="overflow-x-auto">
-              <table className="data-table w-full text-sm">
-                <thead>
-                  <tr className="border-b border-input text-left">
-                    <th className="px-4 py-3 font-medium">{t('status')}</th>
-                    <th className="px-4 py-3 font-medium">{t('eventTitle')}</th>
-                    <th className="px-4 py-3 font-medium">{t('eventCategory')}</th>
-                    <th className="px-4 py-3 font-medium">{t('eventDate')}</th>
-                    <th className="px-4 py-3 font-medium">{t('registrations')}</th>
+        <div>
+          <div className="overflow-x-auto">
+            <table className="data-table member-records member-events w-full text-sm">
+              <thead>
+                <tr className="border-b border-input text-left">
+                  <th className="px-4 py-3 font-medium">{t('status')}</th>
+                  <th className="px-4 py-3 font-medium">{t('eventTitle')}</th>
+                  <th className="px-4 py-3 font-medium">{t('eventCategory')}</th>
+                  <th className="px-4 py-3 font-medium">{t('eventDate')}</th>
+                  <th className="px-4 py-3 font-medium">{t('registrations')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((event) => (
+                  <tr key={event.id} className="border-b border-input last:border-0">
+                    <td className="cell-status px-4 py-3">
+                      <StatusBadge
+                        status={event.status ?? 'draft'}
+                        label={statusLabel(event.status ?? 'draft')}
+                      />
+                    </td>
+                    <td className="cell-title min-w-48 whitespace-normal px-4 py-3">
+                      <Link
+                        href={`/members/admin/events/${event.id}`}
+                        className="font-medium text-primary hover:underline"
+                      >
+                        {getLocalized(event.titleLocales, locale)}
+                      </Link>
+                    </td>
+                    <td className="cell-category px-4 py-3 text-muted-foreground">
+                      {event.categoryId
+                        ? getLocalized(categoriesMap.get(event.categoryId) ?? null, locale)
+                        : '—'}
+                    </td>
+                    <td className="cell-datetime px-4 py-3 text-muted-foreground">
+                      {formatDateTime(event.date, locale)}
+                    </td>
+                    <td className="cell-count px-4 py-3 text-muted-foreground">
+                      <span className="lg:hidden">{t('registrations')} · </span>{regCountMap.get(event.id) ?? 0}
+                    </td>
                   </tr>
-                </thead>
-                <tbody>
-                  {filtered.map((event) => (
-                    <tr key={event.id} className="border-b border-input last:border-0">
-                      <td className="px-4 py-3">
-                        <StatusBadge
-                          status={event.status ?? 'draft'}
-                          label={statusLabel(event.status ?? 'draft')}
-                        />
-                      </td>
-                      <td className="min-w-48 whitespace-normal px-4 py-3">
-                        <Link
-                          href={`/members/admin/events/${event.id}`}
-                          className="font-medium text-primary hover:underline"
-                        >
-                          {getLocalized(event.titleLocales, locale)}
-                        </Link>
-                      </td>
-                      <td className="px-4 py-3 text-muted-foreground">
-                        {event.categoryId
-                          ? getLocalized(categoriesMap.get(event.categoryId) ?? null, locale)
-                          : '—'}
-                      </td>
-                      <td className="px-4 py-3 text-muted-foreground">
-                        {formatDateTime(event.date, locale)}
-                      </td>
-                      <td className="px-4 py-3 text-muted-foreground">
-                        {regCountMap.get(event.id) ?? 0}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </CardContent>
-        </Card>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
       )}
     </div>
   )

@@ -1,5 +1,7 @@
 {
   "common": {
+    "expandAll": "Näytä kaikki",
+    "collapseAll": "Piilota kaikki",
     "home": "Etusivu",
     "membership": "Jäsenyys",
     "board": "Hallitus",
@@ -12,6 +14,21 @@
     "menu": "Valikko",
     "privacyPolicy": "Tietosuojaseloste",
     "termsOfUse": "Käyttöehdot"
+  },
+  "navigation": {
+    "about": "Tietoa yhdistyksestä",
+    "publicSite": "Yhdistyksen sivut",
+    "myPages": "Omat sivut",
+    "benefits": "Kortti ja edut",
+    "account": "Oma tili",
+    "card": "Kortti",
+    "directory": "Jäsenrekisteri",
+    "activities": "Toiminta",
+    "finances": "Talous",
+    "closeMenu": "Sulje valikko",
+    "skip": "Siirry sisältöön",
+    "cookies": "Evästeet",
+    "logoutError": "Uloskirjautuminen epäonnistui. Yritä uudelleen."
   },
   "landing": {
     "associationName": "Österbottens Whiskysällskap rf.",
@@ -208,6 +225,8 @@
     "marketingEmailsDescription": "Vastaanota sähköpostia tapahtumista ja uutisista."
   },
   "membershipCard": {
+    "enlargeQr": "Suurenna QR-koodi",
+    "closeQr": "Sulje QR-koodi",
     "title": "Jäsenkortti",
     "member": "Jäsen",
     "memberNumber": "Jäsennumero",
