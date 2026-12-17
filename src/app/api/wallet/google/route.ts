@@ -4,7 +4,7 @@ import { getMember } from '@/lib/auth-server'
 import { getCardData } from '@/lib/membership'
 import { signMemberToken } from '@/lib/membership-token'
 import { getSettings } from '@/lib/settings'
-import { ensureGenericClass, buildSaveUrl } from '@/lib/wallet/google'
+import { ensureGenericClass, buildSaveUrl, googleWalletErrorStatus } from '@/lib/wallet/google'
 
 export const runtime = 'nodejs'
 
@@ -37,7 +37,9 @@ export async function GET() {
       statusValue,
     })
   } catch (err) {
-    console.error('Failed to build Google Wallet save URL', err)
+    console.error('Failed to build Google Wallet save URL', {
+      status: googleWalletErrorStatus(err),
+    })
     return new Response('Wallet pass unavailable', { status: 500 })
   }
 

@@ -5,7 +5,7 @@ import { getCardData } from '@/lib/membership'
 import { signMemberToken } from '@/lib/membership-token'
 import { getSettings } from '@/lib/settings'
 import { buildCardContent } from './card-content'
-import { patchGenericObject } from './google'
+import { googleWalletErrorStatus, patchGenericObject } from './google'
 import { sendPassUpdate } from './apple-apns'
 import { bumpWalletPass } from './apple-webservice'
 
@@ -42,7 +42,7 @@ export async function notifyMembershipChanged(userId: string): Promise<void> {
       statusValue: content.statusValue,
     })
   } catch (err) {
-    console.error('Failed to patch Google Wallet object', err)
+    console.error('Failed to patch Google Wallet object', { status: googleWalletErrorStatus(err) })
   }
 
   // Apple: push every registered device for this pass.

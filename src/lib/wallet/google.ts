@@ -1,5 +1,6 @@
 import jwt from 'jsonwebtoken'
 import { GoogleAuth } from 'google-auth-library'
+import sv from '@/i18n/dictionaries/sv.json'
 import type { MembershipCardData } from '@/lib/membership'
 
 /**
@@ -13,6 +14,12 @@ import type { MembershipCardData } from '@/lib/membership'
 
 const WALLET_API = 'https://walletobjects.googleapis.com/walletobjects/v1'
 const SCOPE = 'https://www.googleapis.com/auth/wallet_object.issuer'
+const MAX_SAVE_URL_LENGTH = 1800
+
+// Google rejected the site-hosted seal. Pin the identical PNG it validated so
+// a later change to the website logo cannot silently break pass issuance.
+const LOGO_URL =
+  'https://raw.githubusercontent.com/avuorine/obws-website/a63b7191e6c654e34e5cab4f3acf380955ce118e/public/ows_logo_small.png'
 
 function requireEnv(name: string): string {
   const v = process.env[name]
@@ -45,8 +52,13 @@ async function authedClient() {
   return auth.getClient()
 }
 
-function statusOf(err: unknown): number | undefined {
-  return (err as { response?: { status?: number } })?.response?.status
+// Google client errors can contain the request body, including a member's barcode.
+export function googleWalletErrorStatus(err: unknown): number | undefined {
+  const status = (err as { response?: { status?: unknown } })?.response?.status
+  if (typeof status === 'number' && Number.isInteger(status) && status >= 400 && status < 600) {
+    return status
+  }
+  return undefined
 }
 
 /** Inserts the shared GenericClass if it does not already exist (ignores 409). */
@@ -68,7 +80,7 @@ export async function ensureGenericClass(): Promise<void> {
       data: { id },
     })
   } catch (err: unknown) {
-    if (statusOf(err) !== 409) throw err
+    if (googleWalletErrorStatus(err) !== 409) throw err
   }
 }
 
@@ -85,23 +97,22 @@ function buildGenericObject(
   token: string,
   labels: GoogleCardLabels,
 ): Record<string, unknown> {
-  const siteUrl = requireEnv('NEXT_PUBLIC_SITE_URL')
+  const organizationName = labels.organizationName?.trim() || sv.landing.associationName
+  const memberName = card.fullName?.trim() || labels.member
 
   return {
     id: objectId(card.memberId),
     classId: classId(),
     state: card.isValid ? 'ACTIVE' : 'INACTIVE',
     hexBackgroundColor: '#f4e6ce',
-    logo: {
-      sourceUri: { uri: `${siteUrl}/ows_logo_small.png` },
-      contentDescription: { defaultValue: { language: 'en', value: labels.organizationName } },
-    },
-    cardTitle: { defaultValue: { language: 'en', value: labels.organizationName } },
-    header: { defaultValue: { language: 'en', value: card.fullName } },
+    logo: { sourceUri: { uri: LOGO_URL } },
+    cardTitle: { defaultValue: { language: 'en', value: organizationName } },
+    header: { defaultValue: { language: 'en', value: memberName } },
     subheader: {
       defaultValue: {
         language: 'en',
-        value: card.memberNumber != null ? `${labels.member} · #${card.memberNumber}` : labels.member,
+        value:
+          card.memberNumber != null ? `${labels.member} · #${card.memberNumber}` : labels.member,
       },
     },
     textModulesData: [{ id: 'status', header: labels.status, body: labels.statusValue }],
@@ -114,19 +125,27 @@ export function buildSaveUrl(
   token: string,
   labels: GoogleCardLabels,
 ): string {
-  const siteUrl = requireEnv('NEXT_PUBLIC_SITE_URL')
+  const origin = new URL(requireEnv('NEXT_PUBLIC_SITE_URL')).origin
   const genericObject = buildGenericObject(card, token, labels)
 
-  const claims = {
-    iss: requireEnv('GOOGLE_WALLET_SA_EMAIL'),
-    aud: 'google',
-    typ: 'savetowallet',
-    origins: [siteUrl],
-    payload: { genericObjects: [genericObject] },
+  function signSaveUrl(pass: Record<string, unknown>) {
+    const claims = {
+      iss: requireEnv('GOOGLE_WALLET_SA_EMAIL'),
+      aud: 'google',
+      typ: 'savetowallet',
+      origins: [origin],
+      payload: { genericObjects: [pass] },
+    }
+
+    const signed = jwt.sign(claims, privateKey(), { algorithm: 'RS256' })
+    return `https://pay.google.com/gp/v/save/${signed}`
   }
 
-  const signed = jwt.sign(claims, privateKey(), { algorithm: 'RS256' })
-  return `https://pay.google.com/gp/v/save/${signed}`
+  const url = signSaveUrl(genericObject)
+  // Keep the full name and QR code when the link exceeds Google's safe length.
+  return url.length <= MAX_SAVE_URL_LENGTH
+    ? url
+    : signSaveUrl({ ...genericObject, logo: undefined })
 }
 
 /**
@@ -147,7 +166,7 @@ export async function patchGenericObject(
       data: buildGenericObject(card, token, labels),
     })
   } catch (err: unknown) {
-    if (statusOf(err) === 404) return // member has not saved the card
+    if (googleWalletErrorStatus(err) === 404) return // member has not saved the card
     throw err
   }
 }
